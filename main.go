@@ -10,6 +10,7 @@ import (
 	"github.com/pocketbase/pocketbase"
 	"github.com/pocketbase/pocketbase/apis"
 	"github.com/pocketbase/pocketbase/core"
+	"github.com/pocketbase/pocketbase/plugins/jsvm"
 	"github.com/pocketbase/pocketbase/plugins/migratecmd"
 
 	_ "github.com/joaoinez/pewterfelt-pocketbase/migrations"
@@ -28,6 +29,11 @@ func main() {
 		// (the isGoRun check is to enable it only during development)
 		Dir:         "migrations",
 		Automigrate: isGoRun,
+	})
+
+	// enable JavaScript hooks from pb_hooks directory
+	jsvm.MustRegister(app, jsvm.Config{
+		HooksDir: "pb_hooks",
 	})
 
 	// block collection schema changes in production (when not running via "go run")
