@@ -1,27 +1,36 @@
 /// <reference path="../pb_data/types.d.ts" />
 
-function getOrCreateLink(url: string): [core.Record | null, string | null] {
-  try {
-    const res = $app.findFirstRecordByFilter("links", "url = {:url}", { url });
-
-    return [res, null];
-  } catch {}
-
-  try {
-    const linkCollection = $app.findCollectionByNameOrId("links");
-    const newLink = new Record(linkCollection);
-
-    newLink.set("url", url);
-
-    $app.save(newLink);
-
-    return [newLink, null];
-  } catch {
-    return [null, "Failed to find or create link"];
-  }
-}
-
 routerAdd("POST", "/api/pewterfelt/link", (e) => {
+  /**
+   * @param {string} url
+   * @returns {[core.Record | null, string | null]}
+   */
+  function getOrCreateLink(url) {
+    try {
+      const res = $app.findFirstRecordByFilter("links", "url = {:url}", {
+        url,
+      });
+
+      return [res, null];
+    } catch (error) {
+      $app.logger().error(error);
+    }
+
+    try {
+      const linkCollection = $app.findCollectionByNameOrId("links");
+      const newLink = new Record(linkCollection);
+
+      newLink.set("url", url);
+
+      $app.save(newLink);
+
+      return [newLink, null];
+    } catch (error) {
+      $app.logger().error(error.message);
+      return [null, "Failed to find or create link"];
+    }
+  }
+
   const authRecord = e.auth;
   if (!authRecord) return e.json(401, { message: "Unauthorized" });
 
@@ -38,7 +47,6 @@ routerAdd("POST", "/api/pewterfelt/link", (e) => {
 
     newBookmark.set("user", authRecord.id);
     newBookmark.set("link", link?.id);
-    newBookmark.set("title", body.url);
 
     $app.save(newBookmark);
   } catch {
